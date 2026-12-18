@@ -10,8 +10,16 @@ export function AuthForm() {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">(params.get("mode") === "signup" ? "signup" : "login");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(params.get("error") ? "That link has expired. Please try again." : null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+  params.get("error")
+    ? "Your confirmation link is invalid or has expired. Please request a new one."
+    : null
+    );
+  const [notice, setNotice] = useState<string | null>(
+  params.get("verified") === "true"
+    ? "Email verified successfully! You can now log in."
+    : null
+);
 
   const next = (() => {
     const n = params.get("next") ?? "/dashboard";
@@ -40,14 +48,15 @@ export function AuthForm() {
           password,
           options: {
             data: { display_name: name },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
           },
         });
         if (error) throw error;
         if (!data.session) {
-          setNotice("Check your inbox to confirm your email, then come back to log in.");
-          return;
-        }
+        sessionStorage.setItem("littlesomething_pending_email", email);
+        router.push("/auth/check-email");
+        return;
+      }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;

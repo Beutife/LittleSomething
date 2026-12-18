@@ -9,7 +9,14 @@ export async function GET(request: Request) {
   if (code) {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next, url.origin));
+    if (!error) {
+      const loginUrl = new URL("/auth", url.origin);
+
+      loginUrl.searchParams.set("verified", "true");
+      loginUrl.searchParams.set("next", "/dashboard");
+
+      return NextResponse.redirect(loginUrl);
+    }
   }
   return NextResponse.redirect(new URL("/auth?error=link", url.origin));
 }

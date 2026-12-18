@@ -1,4 +1,5 @@
 import "@fontsource-variable/plus-jakarta-sans";
+// @ts-ignore: Next.js provides CSS module declarations for global stylesheets.
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 
