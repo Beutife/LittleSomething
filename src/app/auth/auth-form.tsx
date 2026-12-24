@@ -10,11 +10,23 @@ export function AuthForm() {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">(params.get("mode") === "signup" ? "signup" : "login");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(
-  params.get("error")
-    ? "Your confirmation link is invalid or has expired. Please request a new one."
-    : null
-    );
+  const [error, setError] = useState<string | null>(() => {
+  const authError = params.get("error");
+
+  if (authError === "link") {
+    return "Your confirmation link is invalid or has expired. Please request a new one.";
+  }
+
+  if (authError === "callback_failed") {
+    return "We couldn't complete email verification. Please contact support if this continues.";
+  }
+
+  if (authError === "missing_code") {
+    return "The verification link is incomplete. Please request a new one.";
+  }
+
+  return null;
+});
   const [notice, setNotice] = useState<string | null>(
   params.get("verified") === "true"
     ? "Email verified successfully! You can now log in."
